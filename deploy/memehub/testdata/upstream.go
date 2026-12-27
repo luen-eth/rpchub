@@ -137,7 +137,7 @@ func main() {
 	mux.HandleFunc("POST /", func(w http.ResponseWriter, r *http.Request) {
 		segments := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 		chain, err := strconv.ParseUint(segments[0], 10, 64)
-		if err != nil || (chain != 56 && chain != 8453) {
+		if err != nil || (chain != 1 && chain != 56 && chain != 8453) {
 			http.NotFound(w, r)
 			return
 		}

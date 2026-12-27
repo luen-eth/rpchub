@@ -1,10 +1,10 @@
 # Memehub archive transport profile
 
-This profile serves Base (8453) and BNB Smart Chain (56) through explicitly configured RPC providers. It does not run a blockchain node, store chain history, or establish provider independence.
+This profile serves Ethereum (1), Base (8453) and BNB Smart Chain (56) through explicitly configured RPC providers. It does not run a blockchain node, store chain history, or establish provider independence.
 
 ## Closed provider configuration
 
-`CHAINLIST_FILE=/etc/rpchub/memehub-chains.json` selects the bundled metadata file. Its public RPC lists are empty. `EXTRA_RPCS_56` and `EXTRA_RPCS_8453` are therefore the only possible upstreams. Local-file mode never downloads Chainlist, loads a remote-source cache, or starts the remote refresh loop. An invalid/missing file or a chain with no usable explicit endpoint stops startup.
+`CHAINLIST_FILE=/etc/rpchub/memehub-chains.json` selects the bundled metadata file. Its public RPC lists are empty. Set `ETH_RPC_URL`, `BNB_RPC_URL` and `BASE_RPC_URL` before deployment. `EXTRA_RPCS_1`, `EXTRA_RPCS_56` and `EXTRA_RPCS_8453` are therefore the only possible upstreams. Local-file mode never downloads Chainlist, loads a remote-source cache, or starts the remote refresh loop. An invalid/missing file or a chain with no usable explicit endpoint stops startup.
 
 Use one endpoint per chain in each witness instance. Do not add a primary provider as a fallback in an independently verified secondary instance. A proxy to Alchemy and a direct Alchemy URL are still the same source. Different API keys, hostnames, or proxy deployments do not establish independent infrastructure.
 
@@ -57,9 +57,9 @@ An existing single-container Dockerfile application cannot represent this profil
 
 ## RPC paths and archive acceptance
 
-- `POST /8453/archive` and `POST /56/archive`: archive-probed providers only.
-- `POST /8453/indexer` and `POST /56/indexer`: sticky, capability-checked read routes; these are not archive-only routes.
-- `POST /8453` and `POST /56`: ordinary read-only proxy routes.
+- `POST /1/archive`, `POST /8453/archive` and `POST /56/archive`: archive-probed providers only.
+- `POST /1/indexer`, `POST /8453/indexer` and `POST /56/indexer`: sticky, capability-checked read routes; these are not archive-only routes.
+- `POST /1`, `POST /8453` and `POST /56`: ordinary read-only proxy routes.
 - Authenticated `GET /chains`, `GET /{chain}/health`, `GET /{chain}/indexer/health`: diagnostics.
 
 The stock archive probe only asks for the zero address's balance at block 1. Its one-hour positive verdict is not proof that a provider can execute every historical contract call or return complete logs. Ordinary `/health` also permits a 90-second warm-up and does not establish archive readiness.

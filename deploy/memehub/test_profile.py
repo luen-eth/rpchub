@@ -118,6 +118,7 @@ def main():
             "RPCHUB_IMAGE": image_id,
             "RPCHUB_EDGE_NETWORK": edge,
             "RPCHUB_GATEWAY_HTPASSWD": password_entry,
+            "ETH_RPC_URL": "http://fixture:9570/1/dummy-eth-upstream-key",
             "BNB_RPC_URL": "http://fixture:9570/56/dummy-bnb-upstream-key",
             "BASE_RPC_URL": "http://fixture:9570/8453/dummy-base-upstream-key",
         })
@@ -343,7 +344,7 @@ def main():
                         code, _, body = http("/chains")
                         last_reply = f"HTTP {code}: {body[:2000]}"
                         chains = json.loads(body) if code == 200 else []
-                        if len(chains) == 2 and all(c["healthy"] == 1 and c["archive_healthy"] == 1 for c in chains):
+                        if len(chains) == 3 and all(c["healthy"] == 1 and c["archive_healthy"] == 1 for c in chains):
                             return chains
                     except (OSError, ValueError) as error:
                         last_reply = str(error)
@@ -370,8 +371,8 @@ def main():
                               "syntheticReadinessLatencyMs": args.readiness_delay_ms,
                               "checks": checks, "realProvidersUsed": False, "dynamicCacheReadiness": dynamic_cache,
                               "hostBinding": "127.0.0.1 only", "cleanup": "unique test project and network only"}
-            check("only Base and BNB enabled with one explicit upstream each",
-                  {c["chain_id"] for c in chains} == {56, 8453} and
+            check("only Ethereum, Base and BNB enabled with one explicit upstream each",
+                  {c["chain_id"] for c in chains} == {1, 56, 8453} and
                   all(c["total"] == 1 and c["ws_total"] == 0 for c in chains))
             core_id = run(compose + ["ps", "-q", "rpchub"], env=env).stdout.strip()
             core = json.loads(run(["docker", "inspect", core_id], env=env).stdout)[0]
@@ -413,7 +414,7 @@ def main():
             code, _, _ = http("/chains", authorization=None)
             check("operational metadata also requires authentication", code == 401)
 
-            for chain in (56, 8453):
+            for chain in (1, 56, 8453):
                 for suffix in ("", "/archive", "/indexer"):
                     code, headers, body = http(f"/{chain}{suffix}", rpc(f"smoke-valid-{chain}-{suffix}"))
                     check(f"authenticated {chain}{suffix or '/general'} read works", code == 200 and json.loads(body)["result"] == hex(chain))
@@ -527,7 +528,7 @@ def main():
                       overload_span >= minimum_span)
             time.sleep(selected_limits["burst"] / selected_limits["httpRequestsPerSecond"] + 1)
             run(compose + ["stop", "fixture"], env=env)
-            for chain in (56, 8453):
+            for chain in (1, 56, 8453):
                 code, _, body = http(f"/{chain}/archive", rpc(f"smoke-offline-{chain}"))
                 check(f"{chain} fails closed after its only source stops", code in (502, 503) and "error" in json.loads(body))
                 check(f"{chain} outage response hides its upstream URL", "fixture" not in body and "dummy-" not in body)
@@ -536,7 +537,7 @@ def main():
                 check(f"{chain} never discovers a fallback provider", code == 200 and document["total"] == 1 and "dummy-" not in body)
             logs = run(compose + ["logs", "--no-color"], env=env).stdout
             check("service logs contain no authentication or provider credentials", all(secret not in logs for secret in
-                  (password, password_hash, password_entry, auth, "dummy-bnb-upstream-key", "dummy-base-upstream-key")))
+                  (password, password_hash, password_entry, auth, "dummy-eth-upstream-key", "dummy-bnb-upstream-key", "dummy-base-upstream-key")))
             report = {"status": "passed", "image": image_id, "gatewayImage": gateway_image,
                       "checksPassed": len(checks), "checks": checks, "realProvidersUsed": False,
                       "maxCallsPerHttpRequest": 30, "rateLimitUnit": "HTTP requests, not individual batch calls",

@@ -1,4 +1,5 @@
 [
+  { "name": "Ethereum Mainnet", "chainId": 1, "chainSlug": "ethereum", "shortName": "eth", "isTestnet": false, "rpc": [] },
   { "name": "BNB Smart Chain Mainnet", "chainId": 56, "chainSlug": "bnb", "shortName": "bnb", "isTestnet": false, "rpc": [] },
   { "name": "Base Mainnet", "chainId": 8453, "chainSlug": "base", "shortName": "base", "isTestnet": false, "rpc": [] }
 ]
