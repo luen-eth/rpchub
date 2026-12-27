@@ -2,9 +2,11 @@
 
 This profile serves Ethereum (1), Base (8453) and BNB Smart Chain (56) through explicitly configured RPC providers. It does not run a blockchain node, store chain history, or establish provider independence.
 
-## Closed provider configuration
+## Provider configuration
 
-`CHAINLIST_FILE=/etc/rpchub/memehub-chains.json` selects the bundled metadata file. Its public RPC lists are empty. Set `ETH_RPC_URL`, `BNB_RPC_URL` and `BASE_RPC_URL` before deployment. `EXTRA_RPCS_1`, `EXTRA_RPCS_56` and `EXTRA_RPCS_8453` are therefore the only possible upstreams. Local-file mode never downloads Chainlist, loads a remote-source cache, or starts the remote refresh loop. An invalid/missing file or a chain with no usable explicit endpoint stops startup.
+`CHAINLIST_FILE=/etc/rpchub/memehub-chains.json` selects the bundled metadata file. Its public RPC lists are empty. Set `ETH_RPC_URL`, `BNB_RPC_URL` and `BASE_RPC_URL` before deployment. `EXTRA_RPCS_1`, `EXTRA_RPCS_56` and `EXTRA_RPCS_8453` are the only upstreams unless discovery is enabled. By default, local-file mode never downloads Chainlist, loads a remote-source cache, or starts the remote refresh loop. An invalid/missing file or a chain with no usable explicit endpoint stops startup.
+
+Set `DISCOVER_ETH=true` to supplement `ETH_RPC_URL` with Ethereum mainnet HTTPS endpoints from Chainlist at startup and hourly. Ethereum reads can then reach public providers. WebSockets and unresolved key templates are excluded. A failed initial fetch leaves the configured provider available. Failed refreshes retain the existing pool. Base and BNB remain pinned.
 
 Use one endpoint per chain in each witness instance. Do not add a primary provider as a fallback in an independently verified secondary instance. A proxy to Alchemy and a direct Alchemy URL are still the same source. Different API keys, hostnames, or proxy deployments do not establish independent infrastructure.
 

@@ -118,6 +118,7 @@ def main():
             "RPCHUB_IMAGE": image_id,
             "RPCHUB_EDGE_NETWORK": edge,
             "RPCHUB_GATEWAY_HTPASSWD": password_entry,
+            "DISCOVER_ETH": "false",
             "ETH_RPC_URL": "http://fixture:9570/1/dummy-eth-upstream-key",
             "BNB_RPC_URL": "http://fixture:9570/56/dummy-bnb-upstream-key",
             "BASE_RPC_URL": "http://fixture:9570/8453/dummy-base-upstream-key",

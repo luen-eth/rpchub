@@ -105,3 +105,25 @@ func TestUnsetLocalRegistryRetainsRemoteSource(t *testing.T) {
 		t.Fatalf("remote source no longer works: requests=%d entries=%+v err=%v", requests.Load(), entries, err)
 	}
 }
+
+func TestEthereumDiscoveryScope(t *testing.T) {
+	local := []registry.ChainEntry{{ChainID: 1, Name: "ETH"}, {ChainID: 56}, {ChainID: 8453}}
+	remote := []registry.ChainEntry{
+		{ChainID: 56, RPC: []registry.RPCEntry{{URL: "https://bnb.example"}}},
+		{ChainID: 8453, RPC: []registry.RPCEntry{{URL: "https://base.example"}}},
+		{ChainID: 1, RPC: []registry.RPCEntry{
+			{URL: "https://eth.example"}, {URL: "wss://ws.example"},
+			{URL: "http://plain.example"}, {URL: "https://key.example/${KEY}"},
+		}},
+	}
+	if err := addEthereumRPCs(local, remote); err != nil {
+		t.Fatal(err)
+	}
+	if local[0].Name != "ETH" || len(local[0].RPC) != 1 || local[0].RPC[0].URL != "https://eth.example" ||
+		len(local[1].RPC)+len(local[2].RPC) != 0 {
+		t.Fatal("unexpected registry", local)
+	}
+	if addEthereumRPCs(local, remote[:2]) == nil {
+		t.Fatal("accepted missing Ethereum list")
+	}
+}

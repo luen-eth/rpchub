@@ -39,7 +39,8 @@ type Config struct {
 	MaxWSConns      int
 	CacheDir        string
 	ChainlistURL    string
-	ChainlistFile   string // optional local-only registry; disables remote fetch and refresh
+	ChainlistFile   string
+	DiscoverETH     bool // supplement a local registry with Ethereum HTTPS providers
 	LogLevel        slog.Level
 }
 
@@ -157,6 +158,12 @@ func Load(environ []string) (*Config, error) {
 		cfg.ChainlistURL = v
 	}
 	cfg.ChainlistFile = env["CHAINLIST_FILE"]
+	if cfg.DiscoverETH, err = boolVal(env, "DISCOVER_ETH", false); err != nil {
+		return nil, err
+	}
+	if cfg.DiscoverETH && cfg.ChainlistFile == "" {
+		return nil, fmt.Errorf("DISCOVER_ETH requires CHAINLIST_FILE")
+	}
 	if v, ok := env["LOG_LEVEL"]; ok && v != "" {
 		switch strings.ToLower(v) {
 		case "debug":

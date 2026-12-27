@@ -27,6 +27,7 @@ services:
       PORT: "9563"
       CHAIN_IDS: "1,56,8453"
       CHAINLIST_FILE: /etc/rpchub/memehub-chains.json
+      DISCOVER_ETH: "${DISCOVER_ETH:-false}"
       EXTRA_RPCS_1: ${ETH_RPC_URL:?Set one explicitly verified Ethereum upstream}
       EXTRA_RPCS_56: ${BNB_RPC_URL:?Set one explicitly verified BNB upstream}
       EXTRA_RPCS_8453: ${BASE_RPC_URL:?Set one explicitly verified Base upstream}
